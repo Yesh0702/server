@@ -15,6 +15,7 @@ var electronicsRouter = require('./routes/electronics');
 var gridRouter = require('./routes/grid');
 var pickRouter = require('./routes/pick');
 var resourceRouter = require('./routes/resource'); // Ensure this file exists in /routes
+var forestsRouter = require('./routes/forests'); // Ensure the filename matches exactly
 
 // 3. DATABASE CONNECTION SETUP
 const connectionString = process.env.MONGO_CON;
@@ -79,6 +80,7 @@ app.use('/users', usersRouter);
 app.use('/grid', gridRouter);
 app.use('/selector', pickRouter);
 app.use('/resource', resourceRouter); // This is your API endpoint
+app.use('/forests', forestsRouter);
 
 // 7. ERROR HANDLING
 app.use(function(req, res, next) {

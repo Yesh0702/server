@@ -1,0 +1,16 @@
+extends layout
+
+block content
+  h1= title
+  
+  //- 1. This line catches the 'results' we sent from the controller
+  - let items = results 
+
+  div(class="container-fluid")
+    div(class="row")
+      //- 2. This loop goes through every forest in your database
+      each item in items
+        div(class="col-sm-2" )
+          h3 #{item.forest_type}
+          p Location: #{item.location}
+          p Size: #{item.area_sq_km} sq km

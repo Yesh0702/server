@@ -1,6 +1,7 @@
 var Forest = require('../models/forest');
 
-// VIEWS & DATA FETCHING
+// --- API / JSON ENDPOINTS ---
+
 // List of all Forests - GET /resource/forests
 exports.forest_list = async function(req, res) {
     try {
@@ -24,12 +25,10 @@ exports.forest_detail = async function(req, res) {
     }
 };
 
-// CREATE LOGIC
 // Handle Forest create on POST - POST /resource/forests
 exports.forest_create_post = async function(req, res) {
     console.log(req.body)
     let document = new Forest();
-    // We are looking for these keys in the request body
     document.forest_type = req.body.forest_type;
     document.location = req.body.location;
     document.area_sq_km = req.body.area_sq_km;
@@ -42,19 +41,17 @@ exports.forest_create_post = async function(req, res) {
     }
 };
 
-// UPDATE LOGIC
 // Handle Forest update on PUT - PUT /resource/forests/:id
 exports.forest_update_put = async function(req, res) {
     console.log(`update on id ${req.params.id} with body ${JSON.stringify(req.body)}`)
     try {
         let toUpdate = await Forest.findById(req.params.id)
-        // Update properties if they are provided in the body
         if (req.body.forest_type) toUpdate.forest_type = req.body.forest_type;
         if (req.body.location) toUpdate.location = req.body.location;
         if (req.body.area_sq_km) toUpdate.area_sq_km = req.body.area_sq_km;
         
         let result = await toUpdate.save();
-        console.log("Sucess " + result)
+        console.log("Success " + result)
         res.send(result)
     } catch (err) {
         res.status(500)
@@ -62,7 +59,6 @@ exports.forest_update_put = async function(req, res) {
     }
 };
 
-// DELETE LOGIC
 // Handle Forest delete on DELETE - DELETE /resource/forests/:id
 exports.forest_delete = async function(req, res) {
     console.log("delete " + req.params.id)
@@ -72,5 +68,19 @@ exports.forest_delete = async function(req, res) {
     } catch (err) {
         res.status(500)
         res.send(`{"error": Error deleting ${err}}`);
+    }
+};
+
+// --- VIEW LOGIC (For Screenshot 7) ---
+
+// Handle a show all view - GET /forests
+exports.forest_view_all_Page = async function(req, res) {
+    try {
+        const theForests = await Forest.find();
+        // This renders the forests.pug file and passes the database results
+        res.render('forests', { title: 'Forest Search Results', results: theForests });
+    } catch (err) {
+        res.status(500);
+        res.send(`{"error": ${err}}`);
     }
 };
