@@ -62,4 +62,6 @@ typings/
 
 .env
 
+mongodb+srv://yeshwanthreddykottam:Kyr2279@cluster0.utso3vc.mongodb.net/?appName=Cluster0
+
 MONGO_CON=mongodb+srv://<user>:<password>@cluster0.mongodb.net/ForestDB?retryWrites=true&w=majority

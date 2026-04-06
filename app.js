@@ -1,18 +1,29 @@
+// 1. LOAD ENVIRONMENT VARIABLES FIRST
+require('dotenv').config();
+
 var createError = require('http-errors');
 var express = require('express');
 var path = require('path');
 var cookieParser = require('cookie-parser');
 var logger = require('morgan');
-
-// --- DATABASE CONNECTION SETUP START ---
-require('dotenv').config();
 const mongoose = require('mongoose');
-const connectionString = process.env.MONGO_CON;
 
-// Connect to MongoDB Atlas
+// 2. IMPORT ROUTERS
+var indexRouter = require('./routes/index');
+var usersRouter = require('./routes/users');
+var electronicsRouter = require('./routes/electronics');
+var gridRouter = require('./routes/grid');
+var pickRouter = require('./routes/pick');
+var resourceRouter = require('./routes/resource'); // Ensure this file exists in /routes
+
+// 3. DATABASE CONNECTION SETUP
+const connectionString = process.env.MONGO_CON;
+if (!connectionString) {
+    console.error("ERROR: MONGO_CON is not defined in the .env file.");
+}
+
 mongoose.connect(connectionString);
 
-// Get the default connection
 var db = mongoose.connection;
 
 // Bind connection to error/success events
@@ -21,48 +32,34 @@ db.once("open", function () {
     console.log("Connection to DB succeeded");
 });
 
-// Import the Forest model
+// 4. IMPORT MODEL AND SEEDING LOGIC
 const Forest = require("./models/forest");
 
-// Seeding function to populate the database
 async function recreateDB() {
-    // Delete everything existing in the collection
-    await Forest.deleteMany();
+    try {
+        // Delete everything existing in the collection
+        await Forest.deleteMany();
 
-    let instance1 = new Forest({ forest_type: "Rainforest", location: "Amazon", area_sq_km: 5500000 });
-    let instance2 = new Forest({ forest_type: "Taiga", location: "Siberia", area_sq_km: 12000000 });
-    let instance3 = new Forest({ forest_type: "Deciduous", location: "Appalachia", area_sq_km: 250000 });
+        let instance1 = new Forest({ forest_type: "Rainforest", location: "Amazon", area_sq_km: 5500000 });
+        let instance2 = new Forest({ forest_type: "Taiga", location: "Siberia", area_sq_km: 12000000 });
+        let instance3 = new Forest({ forest_type: "Deciduous", location: "Appalachia", area_sq_km: 250000 });
 
-    instance1.save().then(doc => {
+        await instance1.save();
         console.log("First forest object saved");
-    }).catch(err => {
-        console.error(err);
-    });
-
-    instance2.save().then(doc => {
+        await instance2.save();
         console.log("Second forest object saved");
-    }).catch(err => {
-        console.error(err);
-    });
-
-    instance3.save().then(doc => {
+        await instance3.save();
         console.log("Third forest object saved");
-    }).catch(err => {
-        console.error(err);
-    });
+    } catch (err) {
+        console.error("Error seeding database:", err);
+    }
 }
 
 // Reseed the database on server start
 let reseed = true;
 if (reseed) { recreateDB(); }
-// --- DATABASE CONNECTION SETUP END ---
 
-var indexRouter = require('./routes/index');
-var usersRouter = require('./routes/users');
-var electronicsRouter = require('./routes/electronics');
-var gridRouter = require('./routes/grid');
-var pickRouter = require('./routes/pick');
-
+// 5. EXPRESS APP SETUP
 var app = express();
 
 // view engine setup
@@ -75,24 +72,23 @@ app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 
+// 6. ROUTE REGISTRATION
 app.use('/', indexRouter);
 app.use('/electronics', electronicsRouter);
 app.use('/users', usersRouter);
 app.use('/grid', gridRouter);
 app.use('/selector', pickRouter);
+app.use('/resource', resourceRouter); // This is your API endpoint
 
-// catch 404 and forward to error handler
+// 7. ERROR HANDLING
 app.use(function(req, res, next) {
   next(createError(404));
 });
 
-// error handler
 app.use(function(err, req, res, next) {
-  // set locals, only providing error in development
   res.locals.message = err.message;
   res.locals.error = req.app.get('env') === 'development' ? err : {};
 
-  // render the error page
   res.status(err.status || 500);
   res.render('error');
 });
