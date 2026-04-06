@@ -29,6 +29,7 @@ exports.forest_detail = async function(req, res) {
 exports.forest_create_post = async function(req, res) {
     console.log(req.body)
     let document = new Forest();
+    // These keys match the fields in your Schema
     document.forest_type = req.body.forest_type;
     document.location = req.body.location;
     document.area_sq_km = req.body.area_sq_km;
@@ -46,6 +47,7 @@ exports.forest_update_put = async function(req, res) {
     console.log(`update on id ${req.params.id} with body ${JSON.stringify(req.body)}`)
     try {
         let toUpdate = await Forest.findById(req.params.id)
+        // Update properties if they are provided in the request body
         if (req.body.forest_type) toUpdate.forest_type = req.body.forest_type;
         if (req.body.location) toUpdate.location = req.body.location;
         if (req.body.area_sq_km) toUpdate.area_sq_km = req.body.area_sq_km;
@@ -77,7 +79,7 @@ exports.forest_delete = async function(req, res) {
 exports.forest_view_all_Page = async function(req, res) {
     try {
         const theForests = await Forest.find();
-        // This renders the forests.pug file and passes the database results
+        // Renders the forests.pug view and passes the DB results
         res.render('forests', { title: 'Forest Search Results', results: theForests });
     } catch (err) {
         res.status(500);
