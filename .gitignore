@@ -61,3 +61,5 @@ typings/
 .next
 
 .env
+
+MONGO_CON=mongodb+srv://<user>:<password>@cluster0.mongodb.net/ForestDB?retryWrites=true&w=majority
