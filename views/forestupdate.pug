@@ -1,0 +1,47 @@
+extends layout
+
+block content
+  h1= title
+
+  if (toShow == null)
+    h2 No instance to update
+  else
+    - let forestid = toShow._id
+    - let forest_type = toShow.forest_type
+    - let location = toShow.location
+    - let area_sq_km = toShow.area_sq_km
+    
+    div.row(class='mb-2')
+      div.mr-1 ID is
+      div #{forestid}
+    
+    - let actionid = "/resource/forests/" + forestid
+    form(id='ForestForm', action= actionid, method="PUT")
+      div.form-group
+          label.forestAttr(for='forest_type') Forest type
+          input#forest_type(type='text', name='forest_type', value= forest_type )
+      div.form-group
+          label.forestAttr(for='location') Location
+          input#location(type='text', name='location', value= location )
+      div.form-group
+          label.forestAttr(for='area_sq_km') Area (sq km)
+          input#area_sq_km(type='number', name='area_sq_km', value= area_sq_km )
+      input(type="submit")
+
+  script.
+    document.forms['ForestForm'].addEventListener('submit', (event) => {
+      event.preventDefault();
+      // TODO do something here to show user that form is being submitted
+      fetch(event.target.action, {
+        method: 'PUT',
+        body: new URLSearchParams(new FormData(event.target)) 
+      }).then((resp) => {
+        return resp.json(); 
+      }).then((body) => {
+        alert("Update succeeded")
+        // Go back to the list after success
+        window.location.href='/forests'
+      }).catch((error) => {
+        alert("Update failed " + error )
+      });
+    });

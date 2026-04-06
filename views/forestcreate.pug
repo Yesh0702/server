@@ -1,0 +1,34 @@
+extends layout
+
+block content
+  h1= title
+
+  form(id='ForestForm', action="/resource/forests", method="POST")
+    div.form-group
+        label.forestAttr(for='forest_type') Forest type
+        input#forest_type(type='text', name='forest_type')
+    div.form-group
+        label.forestAttr(for='location') Location
+        input#location(type='text', name='location')
+    div.form-group
+        label.forestAttr(for='area_sq_km') Area (sq km)
+        input#area_sq_km(type='number', name='area_sq_km')
+    input(type="submit")
+
+  script.
+    document.forms['ForestForm'].addEventListener('submit', (event) => {
+      event.preventDefault();
+      // Show user that something is happening
+      fetch(event.target.action, {
+        method: 'POST',
+        body: new URLSearchParams(new FormData(event.target)) 
+      }).then((resp) => {
+        return resp.json(); 
+      }).then((body) => {
+        alert("Save succeeded")
+        // Optionally redirect back to list
+        // window.location.href='/forests'
+      }).catch((error) => {
+        alert("Save failed " + error )
+      });
+    });

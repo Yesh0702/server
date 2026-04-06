@@ -1,0 +1,39 @@
+extends layout
+
+block content
+  h1= title
+
+  if (toShow == null)
+    h2 No instance to delete
+  else
+    - let forestid = toShow._id
+    - let forest_type = toShow.forest_type
+    - let location = toShow.location
+    - let area_sq_km = toShow.area_sq_km
+    - let actionid = "/resource/forests/" + forestid
+
+    p
+      b Forest ID is: 
+      | #{forestid}
+    p
+      b Forest Type is: 
+      | #{forest_type}
+
+    button(class="btn btn-danger m-2" onclick="deleteOnid()") Delete
+    button(class="btn btn-secondary m-2" onclick="window.location.href='/forests'") Cancel
+
+  script.
+    function deleteOnid() {
+      console.log("starting delete")
+      // delete first
+      fetch("#{actionid}", {
+        method: 'DELETE'
+      }).then((resp) => {
+        return resp.json(); 
+      }).then((body) => {
+        alert("Delete succeeded")
+        window.location.href='/forests'
+      }).catch((error) => {
+        alert("Delete failed " + error )
+      });
+    }

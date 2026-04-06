@@ -15,7 +15,6 @@ exports.forest_list = async function(req, res) {
 
 // Detail for a specific Forest - GET /resource/forests/:id
 exports.forest_detail = async function(req, res) {
-    console.log("detail" + req.params.id)
     try {
         let result = await Forest.findById(req.params.id)
         res.send(result)
@@ -27,9 +26,7 @@ exports.forest_detail = async function(req, res) {
 
 // Handle Forest create on POST - POST /resource/forests
 exports.forest_create_post = async function(req, res) {
-    console.log(req.body)
     let document = new Forest();
-    // These keys match the fields in your Schema
     document.forest_type = req.body.forest_type;
     document.location = req.body.location;
     document.area_sq_km = req.body.area_sq_km;
@@ -44,16 +41,12 @@ exports.forest_create_post = async function(req, res) {
 
 // Handle Forest update on PUT - PUT /resource/forests/:id
 exports.forest_update_put = async function(req, res) {
-    console.log(`update on id ${req.params.id} with body ${JSON.stringify(req.body)}`)
     try {
         let toUpdate = await Forest.findById(req.params.id)
-        // Update properties if they are provided in the request body
         if (req.body.forest_type) toUpdate.forest_type = req.body.forest_type;
         if (req.body.location) toUpdate.location = req.body.location;
         if (req.body.area_sq_km) toUpdate.area_sq_km = req.body.area_sq_km;
-        
         let result = await toUpdate.save();
-        console.log("Success " + result)
         res.send(result)
     } catch (err) {
         res.status(500)
@@ -63,7 +56,6 @@ exports.forest_update_put = async function(req, res) {
 
 // Handle Forest delete on DELETE - DELETE /resource/forests/:id
 exports.forest_delete = async function(req, res) {
-    console.log("delete " + req.params.id)
     try {
         let result = await Forest.findByIdAndDelete(req.params.id)
         res.send(result)
@@ -73,16 +65,69 @@ exports.forest_delete = async function(req, res) {
     }
 };
 
-// --- VIEW LOGIC (For Screenshot 7) ---
+// --- VIEW LOGIC (Pug Rendering Functions) ---
 
-// Handle a show all view - GET /forests
+// 1. Handle a show all view - GET /forests
 exports.forest_view_all_Page = async function(req, res) {
     try {
         const theForests = await Forest.find();
-        // Renders the forests.pug view and passes the DB results
         res.render('forests', { title: 'Forest Search Results', results: theForests });
     } catch (err) {
         res.status(500);
         res.send(`{"error": ${err}}`);
+    }
+};
+
+// 2. Handle a show one view with id specified by query - GET /forests/detail?id=XXX
+exports.forest_view_one_Page = async function(req, res) {
+    console.log("single view for id " + req.query.id)
+    try {
+        let result = await Forest.findById(req.query.id)
+        res.render('forestdetail', { title: 'Forest Detail', toShow: result });
+    }
+    catch (err) {
+        res.status(500)
+        res.send(`{'error': '${err}'}`);
+    }
+};
+
+// 3. Handle building the view for creating a forest.
+// No data required, just render the form.
+exports.forest_create_Page = function(req, res) {
+    console.log("create view")
+    try {
+        res.render('forestcreate', { title: 'Forest Create' });
+    }
+    catch (err) {
+        res.status(500)
+        res.send(`{'error': '${err}'}`);
+    }
+};
+
+// 4. Handle building the view for updating a forest.
+// Query provides the id, then we find the current values.
+exports.forest_update_Page = async function(req, res) {
+    console.log("update view for item " + req.query.id)
+    try {
+        let result = await Forest.findById(req.query.id)
+        res.render('forestupdate', { title: 'Forest Update', toShow: result });
+    }
+    catch (err) {
+        res.status(500)
+        res.send(`{'error': '${err}'}`);
+    }
+};
+
+// 5. Handle a delete view page for a specific forest
+// Query provides the id.
+exports.forest_delete_Page = async function(req, res) {
+    console.log("Delete view for id " + req.query.id)
+    try {
+        let result = await Forest.findById(req.query.id)
+        res.render('forestdelete', { title: 'Forest Delete', toShow: result });
+    }
+    catch (err) {
+        res.status(500)
+        res.send(`{'error': '${err}'}`);
     }
 };
