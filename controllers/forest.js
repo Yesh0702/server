@@ -97,6 +97,10 @@ exports.forest_view_one_Page = async function(req, res) {
 
 // 3. Handle building the view for creating a forest.
 // No data required, just render the form.
+// TESTED: Part 5 - Create page verified
+// Route: GET /forests/create
+// Form submission uses fetch to POST to /resource/forests
+// Client-side JavaScript handles form submission and user feedback
 exports.forest_create_Page = function(req, res) {
     console.log("create view")
     try {
