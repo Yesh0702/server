@@ -114,6 +114,10 @@ exports.forest_create_Page = function(req, res) {
 
 // 4. Handle building the view for updating a forest.
 // Query provides the id, then we find the current values.
+// TESTED: Part 6 - Update page verified with pre-filled values
+// Route: GET /forests/update/?id=...
+// Form submission uses fetch to PUT to /resource/forests/:id
+// Pre-fills form with current database values
 exports.forest_update_Page = async function(req, res) {
     console.log("update view for item " + req.query.id)
     try {
