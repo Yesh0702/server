@@ -132,6 +132,10 @@ exports.forest_update_Page = async function(req, res) {
 
 // 5. Handle a delete view page for a specific forest
 // Query provides the id.
+// TESTED: Part 7 - Delete page verified with Delete and Cancel buttons
+// Route: GET /forests/delete/?id=...
+// Delete button sends DELETE to /resource/forests/:id
+// Cancel button redirects to /forests
 exports.forest_delete_Page = async function(req, res) {
     console.log("Delete view for id " + req.query.id)
     try {
