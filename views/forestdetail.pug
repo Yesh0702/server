@@ -4,25 +4,30 @@ block content
   h1= title
 
   if (toShow == null)
-    h2 No instance to display
+    div(class="alert alert-warning p-4 mt-3")
+      h3 No Forest Found
+      p The forest you're looking for does not exist or the ID is invalid.
+      button.btn(class="btn-primary mt-3", onclick="window.location.href='/forests'") Back to Forests
   else
     - let forestid = toShow._id
     - let forest_type = toShow.forest_type
     - let location = toShow.location
     - let area_sq_km = toShow.area_sq_km
     
-    div
-      div.row
-        div(class='forestAttr mr-3') Forest ID is:
-        div #{forestid}
-      div.row
-        div(class='forestAttr mr-3') Forest Type is:
-        div #{forest_type}
-      div.row
-        div(class='forestAttr mr-3') Forest Location is:
-        div #{location}
-      div.row
-        div(class='forestAttr mr-3') Forest Area is:
-        div #{area_sq_km}
-        
-    button.btn(class="btn-secondary m-2", onclick="window.location.href='/forests'") OK
+    div(class="card p-4 mt-3 shadow-sm")
+      h2(class="mb-4")= forest_type
+      div.row(class="mb-3")
+        div(class='forestAttr mr-3 p-2') Forest ID
+        div(class="p-2 flex-grow-1") #{forestid}
+      div.row(class="mb-3")
+        div(class='forestAttr mr-3 p-2') Forest Type
+        div(class="p-2 flex-grow-1") #{forest_type}
+      div.row(class="mb-3")
+        div(class='forestAttr mr-3 p-2') Location
+        div(class="p-2 flex-grow-1") #{location}
+      div.row(class="mb-4")
+        div(class='forestAttr mr-3 p-2') Area (sq km)
+        div(class="p-2 flex-grow-1") #{area_sq_km}
+      
+      div(class="mt-4")
+        button.btn(class="btn-secondary m-2", onclick="window.location.href='/forests'") Back to List

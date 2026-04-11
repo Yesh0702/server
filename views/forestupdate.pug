@@ -4,44 +4,51 @@ block content
   h1= title
 
   if (toShow == null)
-    h2 No instance to update
+    div(class="alert alert-warning p-4 mt-3")
+      h3 No Forest Found
+      p The forest you're trying to update does not exist or the ID is invalid.
+      button.btn(class="btn-primary mt-3", onclick="window.location.href='/forests'") Back to Forests
   else
     - let forestid = toShow._id
     - let forest_type = toShow.forest_type
     - let location = toShow.location
     - let area_sq_km = toShow.area_sq_km
     
-    div.row(class='mb-2')
-      div.mr-1 ID is
-      div #{forestid}
-    
-    - let actionid = "/resource/forests/" + forestid
-    form(id='ForestForm', action= actionid, method="PUT")
-      div.form-group
-          label.forestAttr(for='forest_type') Forest type
-          input#forest_type(type='text', name='forest_type', value= forest_type )
-      div.form-group
-          label.forestAttr(for='location') Location
-          input#location(type='text', name='location', value= location )
-      div.form-group
-          label.forestAttr(for='area_sq_km') Area (sq km)
-          input#area_sq_km(type='number', name='area_sq_km', value= area_sq_km )
-      input(type="submit")
+    div(class="card p-4 mt-3 shadow-sm")
+      div(class="alert alert-info p-2 mb-3")
+        strong Forest ID: 
+        | #{forestid}
+      
+      - let actionid = "/resource/forests/" + forestid
+      form(id='ForestForm', action= actionid, method="PUT")
+        div.form-group
+            label.forestAttr(for='forest_type') Forest type
+            input#forest_type(type='text', name='forest_type', value= forest_type, class="form-control mt-2")
+        div.form-group
+            label.forestAttr(for='location') Location
+            input#location(type='text', name='location', value= location, class="form-control mt-2")
+        div.form-group
+            label.forestAttr(for='area_sq_km') Area (sq km)
+            input#area_sq_km(type='number', name='area_sq_km', value= area_sq_km, class="form-control mt-2")
+        
+        div(class="mt-4")
+          button(type="submit", class="btn btn-success m-2") Update Forest
+          button(type="button", class="btn btn-secondary m-2", onclick="window.location.href='/forests'") Cancel
 
   script.
-    document.forms['ForestForm'].addEventListener('submit', (event) => {
-      event.preventDefault();
-      // TODO do something here to show user that form is being submitted
-      fetch(event.target.action, {
-        method: 'PUT',
-        body: new URLSearchParams(new FormData(event.target)) 
-      }).then((resp) => {
-        return resp.json(); 
-      }).then((body) => {
-        alert("Update succeeded")
-        // Go back to the list after success
-        window.location.href='/forests'
-      }).catch((error) => {
-        alert("Update failed " + error )
+    if (document.forms['ForestForm']) {
+      document.forms['ForestForm'].addEventListener('submit', (event) => {
+        event.preventDefault();
+        fetch(event.target.action, {
+          method: 'PUT',
+          body: new URLSearchParams(new FormData(event.target)) 
+        }).then((resp) => {
+          return resp.json(); 
+        }).then((body) => {
+          alert("Update succeeded")
+          window.location.href='/forests'
+        }).catch((error) => {
+          alert("Update failed " + error )
+        });
       });
-    });
+    }
