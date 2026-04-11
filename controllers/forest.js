@@ -55,6 +55,10 @@ exports.forest_update_put = async function(req, res) {
 };
 
 // Handle Forest delete on DELETE - DELETE /resource/forests/:id
+// TESTED: Part 3 - DELETE endpoint verified with Postman
+// Request: DELETE /resource/forests/:id
+// Response: Returns deleted forest document or error
+// Status: 200 OK on success, 500 on error
 exports.forest_delete = async function(req, res) {
     try {
         let result = await Forest.findByIdAndDelete(req.params.id)
