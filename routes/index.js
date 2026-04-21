@@ -13,21 +13,34 @@ router.get('/register', function(req, res) {
     res.render('register', { title: 'Forest App Registration', message: ''});
 });
 
-router.post('/register', function(req, res) {
-    Account.register(new Account({ username: req.body.username }), req.body.password, function(err, user) {
-        if (err) {
-            console.log("Registration error: " + err);
-            res.render('register', { 
-                title: 'Registration', 
-                message: err.message, 
-                account: req.body.username 
-            });
-        } else {
-            passport.authenticate('local')(req, res, function() {
-                res.redirect('/');
-            });
-        }
-    });
+router.post('/register', async function(req, res, next) {
+    try {
+        // 1. Create the account
+        let user = await Account.register(new Account({ username: req.body.username }), req.body.password);
+        
+        // 2. Log the user in automatically
+        req.login(user, (err) => {
+            if (err) {
+                console.log("Login error: " + err);
+                return res.render('register', { 
+                    title: 'Forest App Registration', 
+                    message: 'Account created, but login failed. Please login manually.',
+                    account: req.body.username 
+                });
+            }
+            // 3. Success! Redirect to home
+            res.redirect('/');
+        });
+    } catch (err) {
+        // 4. If registration fails (e.g. user already exists)
+        console.log("Registration error: " + err);
+        res.render('register', { 
+            title: 'Forest App Registration', 
+            // We force a string here to prevent "next is not a function" rendering errors
+            message: err.message || "An error occurred during registration. Please try again.", 
+            account: req.body.username 
+        });
+    }
 });
 
 /* Login Logic */

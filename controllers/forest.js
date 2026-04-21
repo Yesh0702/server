@@ -27,6 +27,7 @@ exports.forest_detail = async function(req, res) {
 // Handle Forest create on POST - POST /resource/forests
 exports.forest_create_post = async function(req, res) {
     let document = new Forest();
+    document.forest_name = req.body.forest_name;
     document.forest_type = req.body.forest_type;
     document.location = req.body.location;
     document.area_sq_km = req.body.area_sq_km;
@@ -43,6 +44,7 @@ exports.forest_create_post = async function(req, res) {
 exports.forest_update_put = async function(req, res) {
     try {
         let toUpdate = await Forest.findById(req.params.id)
+        if (req.body.forest_name) toUpdate.forest_name = req.body.forest_name;
         if (req.body.forest_type) toUpdate.forest_type = req.body.forest_type;
         if (req.body.location) toUpdate.location = req.body.location;
         if (req.body.area_sq_km) toUpdate.area_sq_km = req.body.area_sq_km;
